@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anna University Engineering Counselling</title>
+<style>
+    body {
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background-image: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 700px;
+        margin: 50px auto;
+        padding: 25px 30px;
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: 26px;
+        color: #333;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #333;
+        font-size: 15px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 4px rgba(0, 123, 255, 0.4);
+    }
+
+    .radio-group,
+    .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding-top: 5px;
+    }
+
+    .radio-group label,
+    .checkbox-group label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: normal;
+        font-size: 14px;
+    }
+
+    .button-group {
+        text-align: center;
+        margin-top: 25px;
+    }
+
+    button {
+        padding: 10px 18px;
+        margin: 6px;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+        background-color: #0056b3;
+        transform: scale(1.03);
+    }
+
+    #message {
+        margin-top: 20px;
+        text-align: center;
+        font-weight: bold;
+        color: #444;
+    }
+
+    #database-output {
+        margin-top: 20px;
+        overflow-x: auto;
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h2>Anna University Engineering Counselling</h2>
+        <form id="counsellingForm">
+            <div class="form-group">
+                <label for="student_name">Student Name:</label>
+                <input type="text" id="student_name" name="student_name" required>
+            </div>
+
+           
+                        <div class="form-group">
+                <label for="12th_mark">12th Mark:</label>
+                <input type="text" id="12th_mark" name="12th_mark" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender:</label>
+                <select id="gender" name="gender" required>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="others">Others</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="age">Age:</label>
+                <input type="number" id="age" name="age" min="1" max="100" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cut_off">Cut Off:</label>
+                <input type="text" id="cut_off" name="cut_off" required>
+            </div>
+
+            <div class="form-group">
+                <label>Department:</label>
+                <div class="radio-group">
+                    <label for="cse"><input type="radio" id="cse" name="department" value="cse" required> CSE</label>
+                    <label for="eee"><input type="radio" id="eee" name="department" value="eee"> EEE</label>
+                    <label for="ece"><input type="radio" id="ece" name="department" value="ece"> ECE</label>
+                    <label for="civil"><input type="radio" id="civil" name="department" value="civil"> Civil</label>
+                    <label for="mechanical"><input type="radio" id="mechanical" name="department" value="mechanical"> Mechanical</label>
+                </div>
+            </div>
+
+            
+
+            <div class="form-group">
+                <label for="ph_number">Phone Number:</label>
+                <input type="text" id="ph_number" name="ph_number" required>
+            </div>
+
+            <div class="form-group">
+                <label for="id">ID (for Update/Delete):</label>
+                <input type="text" id="id" name="id">
+            </div>
+
+            <div class="button-group">
+                <button type="button" onclick="submitForm('insert')">Insert</button>
+                <button type="button" onclick="submitForm('delete')">Delete</button>
+                <button type="button" onclick="submitForm('update')">Update</button>
+                <button type="button" onclick="submitForm('show_db')">Show DB</button>
+                <button type="button" onclick="submitForm('select')">Select</button>
+            </div>
+        </form>
+        <div id="message"></div>
+        <div id="database-output"></div>
+    </div>
+
+<script>
+    function submitForm(action) {
+        var form = document.getElementById('counsellingForm');
+        var formData = new FormData(form);
+        formData.append('action', action);
+
+        fetch('process.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('message').innerHTML = data;
+            if (action === 'show_db' || action === 'select') {
+                document.getElementById('database-output').innerHTML = data;
+            } else {
+                document.getElementById('database-output').innerHTML = '';
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+</script>
+</body>
+</html>
